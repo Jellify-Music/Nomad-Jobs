@@ -670,6 +670,19 @@ an entry here rather than inline comments, per the convention above.
 
 ## actions-runner
 
+### 2026-12-04
+
+- **Changed: runners are org-wide.** Both groups now register through
+  `POST /orgs/Jellify-Music/actions/runners/generate-jitconfig` (env
+  `GITHUB_ORG`, replacing `GITHUB_REPOSITORY`) instead of the `App` repo's
+  endpoint, so `Re-Jellify` and any other org repo can use them. They join
+  the org's Default runner group (id `1`), which must allow public
+  repositories for `App` to keep them.
+- **Changed: `jellify/actions-runner/GITHUB_PAT` needs a new token.** The
+  old one was scoped to `Jellify-Music/App` (Administration: read and
+  write); the org endpoint needs an org-owned fine-grained PAT with
+  **Self-hosted runners: read and write**. Swap the key before deploying.
+
 ### 2026-11-18
 
 - **Fixed: a runner that failed once never came back.** lovelace (the

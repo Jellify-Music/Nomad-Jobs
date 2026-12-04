@@ -33,7 +33,7 @@ job "actions-runner" {
     task "actions-runner" {
       driver = "raw_exec"
 
-      # Fine-grained PAT (Jellify-Music/App, Administration: read & write),
+      # Fine-grained PAT (Jellify-Music org, Self-hosted runners: read & write),
       # only used to mint single-use JIT runner configs. start.sh reads it
       # and deletes the file; after a task restart it reads the key from
       # Consul instead (see CHANGELOG.md).
@@ -105,7 +105,7 @@ while true; do
     -H @- \
     -H "Accept: application/vnd.github+json" \
     -H "X-GitHub-Api-Version: 2022-11-28" \
-    "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runners/generate-jitconfig" \
+    "https://api.github.com/orgs/$GITHUB_ORG/actions/runners/generate-jitconfig" \
     -d "{\"name\":\"$name\",\"runner_group_id\":1,\"labels\":$labels,\"work_folder\":\"_work\"}")"; then
     echo "generate-jitconfig failed for $name, retrying in 30s" >&2
     sleep 30
@@ -128,7 +128,7 @@ EOF
       # roles) - keep in sync with those. node@24 comes from Semaphore's
       # additional_homebrew_packages__* variables instead.
       env {
-        GITHUB_REPOSITORY = "Jellify-Music/App"
+        GITHUB_ORG        = "Jellify-Music"
         RUNNER_LABELS     = "self-hosted,macOS,ARM64"
         RUNNER_DIST       = "/opt/actions-runner/current"
         CONSUL_HTTP_ADDR  = "127.0.0.1:8500"
@@ -246,7 +246,7 @@ while true; do
     -H @- \
     -H "Accept: application/vnd.github+json" \
     -H "X-GitHub-Api-Version: 2022-11-28" \
-    "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runners/generate-jitconfig" \
+    "https://api.github.com/orgs/$GITHUB_ORG/actions/runners/generate-jitconfig" \
     -d "{\"name\":\"$name\",\"runner_group_id\":1,\"labels\":$labels,\"work_folder\":\"_work\"}")"; then
     echo "generate-jitconfig failed for $name, retrying in 30s" >&2
     sleep 30
@@ -268,7 +268,7 @@ EOF
       }
 
       env {
-        GITHUB_REPOSITORY = "Jellify-Music/App"
+        GITHUB_ORG        = "Jellify-Music"
         RUNNER_LABELS     = "self-hosted,Linux,X64"
         NODE_NAME         = "${node.unique.name}"
         # The host's Consul agent; 127.0.0.1 would be the container.
