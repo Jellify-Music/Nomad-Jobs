@@ -1,7 +1,7 @@
 # actions-runner
 
-Self-hosted GitHub Actions runners for the Jellify App repo
-(`Jellify-Music/App`): ARM macOS runners for Android/iOS builds and Maestro
+Self-hosted GitHub Actions runners for the whole `Jellify-Music` org
+(`App`, `Re-Jellify`, and any other repo the runner group allows): ARM macOS runners for Android/iOS builds and Maestro
 tests, plus x64 Linux runners for everything that doesn't need a Mac. A
 `system` job: one runner on every node in Nomadable's `github_runners`
 inventory group, through one task group per OS:
@@ -31,14 +31,21 @@ Workflows pick an OS by label, so a job only lands on Linux if its
   Renovate here. It can drift from the macOS version Nomadable pins; the
   runner self-updates either way.
 - **Registration** — `start.sh` loops forever: it asks GitHub for a
-  [JIT runner config](https://docs.github.com/en/rest/actions/self-hosted-runners#create-configuration-for-a-just-in-time-runner-for-a-repository)
-  and runs the runner with it. A JIT runner is ephemeral — it takes exactly
+  [JIT runner config](https://docs.github.com/en/rest/actions/self-hosted-runners#create-configuration-for-a-just-in-time-runner-for-an-organization)
+  for the `Jellify-Music` org (`GITHUB_ORG`) in runner group `1` — the
+  org's **Default** group — and runs the runner with it. A JIT runner is ephemeral — it takes exactly
   one job, then deregisters itself — so the next loop iteration registers a
   fresh one. Runner names are `<host>-<unix time>-<random>`. A failed
   registration is retried in the loop after 30s. Anything else that stops
   `start.sh` is retried by Nomad restarting the task: the PAT file is gone
   by then (Nomad renders templates once per allocation), so a restarted
   `start.sh` reads the same key from the host's Consul agent instead.
+- **Which repos can use them** — whatever the org's Default runner group
+  allows (Org settings → Actions → Runner groups → Default). It must have
+  **Allow public repositories** on, or `App` (public) loses its runners;
+  `Re-Jellify` is private and is covered either way. Fork PRs on public
+  repos run on these hosts, so keep the org's "require approval for fork
+  pull request workflows" setting on.
 - **Clean work folder** — `_work` (the checkout, `node_modules`, Android
   build output) is deleted before every job, so no job sees the previous
   one's files. Cross-run caching is `actions/cache`'s job.
@@ -92,7 +99,7 @@ applied by Nomadintosh's generic roles. This job hardcodes their paths in its
 
 | Key | Used for |
 |---|---|
-| `jellify/actions-runner/GITHUB_PAT` | Shared by both groups. Fine-grained personal access token scoped to `Jellify-Music/App` with **Administration: read and write** — the permission `generate-jitconfig` requires. Only used to mint JIT configs. `start.sh` deletes the rendered file after reading it, and reads the key from the host's Consul agent after a task restart. **Consul has no ACLs**, so any workflow step can read this key from the local agent anyway; deleting the file doesn't keep it from CI |
+| `jellify/actions-runner/GITHUB_PAT` | Shared by both groups. Fine-grained personal access token with resource owner `Jellify-Music` and the organization permission **Self-hosted runners: read and write** — what the org-level `generate-jitconfig` requires. No repository permissions needed. Only used to mint JIT configs. `start.sh` deletes the rendered file after reading it, and reads the key from the host's Consul agent after a task restart. **Consul has no ACLs**, so any workflow step can read this key from the local agent anyway; deleting the file doesn't keep it from CI |
 
 The allocation stays pending until the key exists.
 
