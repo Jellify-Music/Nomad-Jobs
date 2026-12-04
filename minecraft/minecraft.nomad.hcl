@@ -37,8 +37,8 @@ locals {
       checksum = "sha1:f8c6c4a73bf853755108578625cf5ca212957b53"
     }
     "plugins/BlueMap.jar" = {
-      url      = "https://cdn.modrinth.com/data/swbUV1cr/versions/uHQIrUdf/bluemap-5.29-paper.jar"
-      checksum = "sha1:3d09cf5e219ef82167fd1ca553006c77e21c6d2d"
+      url      = "https://cdn.modrinth.com/data/swbUV1cr/versions/kSz1wwu8/bluemap-5.30-paper.jar"
+      checksum = "sha1:6d1e7f18529ab34d5a78f899844bca301d308c5c"
     }
     "plugins/AutoTreeChop.jar" = {
       url      = "https://cdn.modrinth.com/data/pwCm0TtE/versions/NAgxM8o2/AutoTreeChop-1.8.0.jar"
