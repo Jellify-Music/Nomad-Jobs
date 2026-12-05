@@ -23,7 +23,7 @@ job "penpot" {
 
     # Apple `container` tasks on the macOS/arm64 jellify nodes (galileo/
     # hopper/lovelace). All three images are multi-arch, and all three hosts
-    # mount the Jellify NFS share at /Volumes/Jellify for assets.
+    # mount the Jellify NFS share at /Volumes/Jellify for the assets backup.
     constraint {
       attribute = "${attr.cpu.arch}"
       value     = "arm64"
@@ -95,13 +95,20 @@ EOT
       }
     }
 
-    # Assets live on the Jellify NFS share so they survive rescheduling onto
-    # a different Mac. Apple container bind mounts write as the host user
-    # running Nomad (violet, uid 1000) whatever uid the image runs as, so
-    # /Volumes/Jellify/penpot just has to be owned by 1000:20. Nomad can't
-    # create it itself: the share's root is 988:988 0755 and nothing on the
-    # Macs runs as root. See README's "One-time setup".
-    task "ensure-assets-dir" {
+    # Assets live in the alloc dir on the node's own disk; the Jellify NFS
+    # share is only a backup (seed-assets / sync-assets). Sticky + migrate
+    # carries them to the next alloc, so NFS is only read on a fresh node.
+    ephemeral_disk {
+      size    = 1024
+      sticky  = true
+      migrate = true
+    }
+
+    # Restores /Volumes/Jellify/penpot/assets into a fresh alloc. Skips NFS
+    # entirely once the alloc dir is seeded, so a restart during an NFS
+    # outage still comes up. Nomad can't create /Volumes/Jellify/penpot
+    # itself (share root is 988:988 0755) - see README's "One-time setup".
+    task "seed-assets" {
       driver = "raw_exec"
 
       lifecycle {
@@ -113,14 +120,83 @@ EOT
         command = "/bin/sh"
         args = [
           "-c",
-          "mkdir -p /Volumes/Jellify/penpot/assets",
+          <<-EOT
+          set -eu
+          local_dir="$NOMAD_ALLOC_DIR/penpot-assets"
+          durable_dir="/Volumes/Jellify/penpot/assets"
+
+          if [ -e "$local_dir/.seeded" ]; then
+            echo "local assets already seeded"
+            exit 0
+          fi
+
+          attempts=0
+          until /sbin/mount | /usr/bin/grep -Fq " on /Volumes/Jellify (nfs"; do
+            attempts=$((attempts + 1))
+            if [ "$attempts" -ge 30 ]; then
+              echo "Jellify NFS mount did not appear" >&2
+              exit 1
+            fi
+            /bin/sleep 2
+          done
+
+          # Fails (and so fails the task) if the share is mounted but unusable.
+          mkdir -p "$durable_dir" "$local_dir"
+          echo "no local assets found, restoring from $durable_dir"
+          /usr/bin/rsync -a "$durable_dir/" "$local_dir/"
+          touch "$local_dir/.seeded"
+          EOT
         ]
       }
 
       resources {
         cpu    = 50
-        memory = 32
+        memory = 64
       }
+    }
+
+    # Every minute (assets are referenced from Postgres, so keep the window
+    # short) and once more on shutdown. No --delete: a broken local dir must
+    # never empty the backup.
+    task "sync-assets" {
+      driver = "raw_exec"
+
+      lifecycle {
+        hook    = "poststart"
+        sidecar = true
+      }
+
+      config {
+        command = "/bin/sh"
+        args = [
+          "-c",
+          <<-EOT
+          local_dir="$NOMAD_ALLOC_DIR/penpot-assets"
+          durable_dir="/Volumes/Jellify/penpot/assets"
+
+          sync_assets() {
+            /usr/bin/rsync -a --exclude=/.seeded \
+              "$local_dir/" "$durable_dir/" || echo "sync to $durable_dir failed" >&2
+          }
+
+          trap 'sync_assets; exit 0' INT TERM
+
+          while true; do
+            /bin/sleep 60 &
+            wait $!
+            sync_assets
+          done
+          EOT
+        ]
+      }
+
+      resources {
+        cpu    = 50
+        memory = 64
+      }
+
+      # Client max_kill_timeout is 30s; anything longer is silently capped.
+      kill_timeout = "30s"
     }
 
     task "backend" {
@@ -130,8 +206,10 @@ EOT
         image = "penpotapp/backend:2.18.2@sha256:5f362bda5b8df6684a5710c4c273f7c8aadb759ba6ebcd0cde18a348ad9b9828"
         ports = ["backend"]
 
+        # The driver reports image isolation, so ${NOMAD_ALLOC_DIR} here
+        # would be the in-container /alloc; spell out the host path instead.
         volumes = [
-          "/Volumes/Jellify/penpot/assets:/opt/data/assets",
+          "/opt/nomad/alloc/${NOMAD_ALLOC_ID}/alloc/penpot-assets:/opt/data/assets",
         ]
       }
 
@@ -251,7 +329,7 @@ EOT
         # Read-only: nginx serves stored assets straight off disk via the
         # backend's X-Accel-Redirect (/internal/assets), never writes them.
         volumes = [
-          "/Volumes/Jellify/penpot/assets:/opt/data/assets:ro",
+          "/opt/nomad/alloc/${NOMAD_ALLOC_ID}/alloc/penpot-assets:/opt/data/assets:ro",
         ]
       }
 
