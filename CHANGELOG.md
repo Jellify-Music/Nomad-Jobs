@@ -28,6 +28,26 @@ Newest entries first, grouped by job.
 
 ## penpot
 
+### 2026-12-04
+
+- **Assets are local; NFS is only a backup.** Container NFS bind mounts
+  went stale on cosmonautical (dispatcharr's EBADF on `/data/plugins`,
+  2026-11-29/30), and Penpot's backend had to be restarted by hand on
+  2026-12-02. The backend and frontend now bind only
+  `$NOMAD_ALLOC_DIR/penpot-assets` on a sticky, migrating 1 GB ephemeral
+  disk (32 MB of assets at the time). `seed-assets` replaces
+  `ensure-assets-dir`: it restores `/Volumes/Jellify/penpot/assets` into a
+  fresh alloc and skips NFS entirely once seeded, so a restart during an
+  NFS outage still comes up. `sync-assets` rsyncs back every minute and on
+  shutdown, without `--delete`.
+- Seeding and creating the directory are one task because Nomad starts
+  prestart tasks in parallel.
+- Volume binds spell out `/opt/nomad/alloc/${NOMAD_ALLOC_ID}/alloc/...`
+  because `nomad-driver-container` reports image isolation, so
+  `${NOMAD_ALLOC_DIR}` in task config would be the in-container `/alloc`.
+- Side effect: the containers no longer touch a network volume, so they
+  no longer depend on the macOS Network Volumes TCC grant.
+
 ### 2026-11-23
 
 - **Capped the backend's database pool at 10 (min 2).** Penpot's default

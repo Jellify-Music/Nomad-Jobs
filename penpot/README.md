@@ -19,10 +19,30 @@ Two prestart tasks run before them on every deploy. Both are idempotent:
   `postgres:18-alpine` container because only lovelace has `psql`. The
   script is inline in `args`, since the container driver doesn't mount the
   task's `secrets/` dir into the VM.
-- `ensure-assets-dir` makes sure `/Volumes/Jellify/penpot/assets` exists
-  on the Jellify NFS share. Apple container bind mounts write as the host
-  user running Nomad (`violet`, uid 1000), so the directory only needs to
-  be owned by that user; the images' own uid (1001) doesn't matter.
+- `seed-assets` restores the asset store from NFS into a fresh alloc (see
+  below).
+
+### Assets: local disk, NFS backup
+
+Uploaded images, fonts and thumbnails (the `fs` objects-storage backend)
+live on the node's own disk, in the alloc dir
+(`$NOMAD_ALLOC_DIR/penpot-assets`, on a sticky, migrating ephemeral disk).
+The backend binds it read-write and the frontend read-only. Nothing
+NFS-backed is bind-mounted into the containers, so a stale NFS mount can't
+take Penpot down. This is the same pattern as cosmonautical's `dispatcharr`
+and the game servers here.
+
+`/Volumes/Jellify/penpot/assets` is only a backup:
+
+- `seed-assets` (prestart) does nothing if the alloc dir is already seeded,
+  which is the normal case after a restart or an in-place update. It only
+  reads NFS for a fresh alloc on a new node. It fails rather than starting
+  Penpot with an empty asset store if the share isn't mounted.
+- `sync-assets` (poststart sidecar) rsyncs the local copy back every minute
+  and once more on shutdown. The window is short because Postgres
+  references the files: anything uploaded since the last sync would show as
+  a broken image if a node died hard. The sync never deletes, so a file
+  Penpot garbage-collects stays in the backup until removed there too.
 
 ### One-time setup: the assets directory
 
@@ -34,29 +54,23 @@ it once from any Ubuntu node, where root can write to the share:
 ssh -t euler.jellify.app 'sudo install -d -o 1000 -g 20 -m 0755 /mnt/jellify/penpot /mnt/jellify/penpot/assets'
 ```
 
-Until it exists, `ensure-assets-dir` fails with "Permission denied" and the
+Until it exists, `seed-assets` fails with "Permission denied" and the
 allocation doesn't start.
 
-### One-time setup: Network Volumes permission (each Mac)
+### Network Volumes permission (each Mac)
 
-The backend and frontend bind-mount a path under `/Volumes/Jellify`. The
-first time `container-runtime-linux` touches a network volume, macOS asks
-for **Network Volumes** access (TCC `kTCCServiceSystemPolicyNetworkVolumes`).
-On a headless Mac mini nobody answers the prompt, so the container stays at
-"Starting container" forever and the task never starts or fails. This was
-found 2026-11-18 on galileo, hopper and lovelace.
-
-On each Mac, through Screen Sharing: start any container with a
-`/Volumes/Jellify` mount and click **Allow** on the prompt. If the prompt
-isn't showing, turn on `container-runtime-linux` under System Settings →
-Privacy & Security → Files & Folders → Network Volumes. Check it with:
-
-```sh
-container run --rm -v /Volumes/Jellify/penpot/assets:/d docker.io/library/alpine:3.22 ls /d
-```
-
-That should return in a few seconds. Don't test with a short timeout and
-walk away: a killed run leaves a stopped container plus a running
+Until 2026-12-04 the backend and frontend bind-mounted
+`/Volumes/Jellify` directly. The first time `container-runtime-linux`
+touches a network volume, macOS asks for **Network Volumes** access (TCC
+`kTCCServiceSystemPolicyNetworkVolumes`), and on a headless Mac mini nobody
+answers, so the container sat at "Starting container" forever (found
+2026-11-18 on galileo, hopper and lovelace). The containers now only bind
+the local alloc dir, so Penpot no longer needs it. If another container job
+ever does: on each Mac, through Screen Sharing, start a container with a
+`/Volumes/Jellify` mount and click **Allow**, or turn on
+`container-runtime-linux` under System Settings → Privacy & Security →
+Files & Folders → Network Volumes. Don't test with a short timeout and walk
+away: a killed run leaves a stopped container plus a running
 `container-runtime-linux` process behind, and those block later starts until
 you remove them (`container ls -a`, then kill that container's runtime
 process and `container rm` it).
