@@ -16,6 +16,25 @@ archive, installed through `additional_apt_packages`. Paper 26.1+ needs Java
 25+. The job runs `/usr/lib/jvm/java-25-openjdk-amd64/bin/java` directly, so
 a JDK bump means changing that package and this path together.
 
+## Networking
+
+Players reach the server through the cluster's Traefik on cassiopeia
+(`Cosmonautical/Nomad-Jobs`'s `traefik` job), which owns the UniFi
+port-forward rules:
+
+| Port | Protocol | Traefik entrypoint | What |
+|---|---|---|---|
+| 25565 | TCP | `minecraft` | Java clients |
+| 19132 | TCP | `bedrock-signaling` | Geyser's built-in NetherNet signaling (HTTP), the first step of every Bedrock join |
+| 19132 | UDP | `bedrock` | NetherNet (WebRTC) game traffic |
+
+Geyser runs in `transport: nethernet`, Geyser's default since 2026-10-26. RakNet-only
+mode no longer exists. Both 19132 protocols have to reach Geyser. If only UDP
+gets through, Bedrock clients fail with "Terracotta" /
+`InitialConnection-149` and nothing shows in the server log. Geyser finds
+the public address it gives clients through STUN at startup (`Running STUN
+discovery ... maps this host to <public ip>:19132` in the log).
+
 ## Server
 
 | Component | Version | Source |

@@ -320,6 +320,24 @@ Newest entries first, grouped by job.
 
 ## minecraft
 
+### 2026-12-06
+
+- **Fixed: Bedrock players couldn't join ("Terracotta" /
+  `InitialConnection-149`), while Java worked.** Geyser changed its default
+  Bedrock transport to NetherNet on 2026-10-26 and removed the RakNet-only
+  transport on 2026-10-31. Our bump to 2.12.1 (build 1304 -> 1313, `904cc3e`)
+  migrated the config to `transport: nethernet`. A NetherNet join first
+  makes an HTTP signaling request to Geyser on **TCP** 19132
+  (`Built-in signaling started on http://0.0.0.0:19132` in the log), then
+  opens WebRTC on UDP 19132. Traefik and the UniFi rule only carried UDP, so
+  signaling hit a closed port on cassiopeia. Nothing reached Geyser, so the
+  server log showed no Bedrock attempts at all. Confirmed from cassiopeia:
+  `kepler:19132/tcp` answered HTTP 404, `cassiopeia:19132/tcp` refused.
+  `minecraft-bedrock` now also carries a TCP router on Traefik's new
+  `bedrock-signaling` entrypoint (added in `Cosmonautical/Nomad-Jobs`'s
+  `traefik` job, along with a longer UDP session timeout), and the UniFi
+  Bedrock port-forward rule now forwards TCP and UDP.
+
 ### 2026-10-14
 
 - **Added DirectionHUD (1.8.4.0+26.2) plus its required library OtterLib

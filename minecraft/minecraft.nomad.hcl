@@ -296,6 +296,10 @@ job "minecraft" {
           "traefik.enable=true",
           "traefik.udp.routers.bedrock.entrypoints=bedrock",
           "traefik.udp.services.bedrock.loadbalancer.server.port=19132",
+          "traefik.tcp.routers.bedrock-signaling.rule=HostSNI(`*`)",
+          "traefik.tcp.routers.bedrock-signaling.entrypoints=bedrock-signaling",
+          "traefik.tcp.routers.bedrock-signaling.service=bedrock-signaling",
+          "traefik.tcp.services.bedrock-signaling.loadbalancer.server.port=19132",
         ]
       }
 
