@@ -45,7 +45,7 @@ discovery ... maps this host to <public ip>:19132` in the log).
 
 | Plugin | Version | Purpose |
 |---|---|---|
-| [Geyser](https://geysermc.org/) | 2.12.1 build 1318 (pinned) | Lets Bedrock clients connect to this Java server. |
+| [Geyser](https://geysermc.org/) | 2.12.2 build 1327 (pinned) | Lets Bedrock clients connect to this Java server. |
 | [Floodgate](https://geysermc.org/) | 2.2.5 build 141 (pinned) | Companion to Geyser — lets Bedrock players join as virtual accounts, no Java (Mojang) account required. |
 | [ViaBackwards](https://modrinth.com/plugin/viabackwards) | 5.12.3 (pinned) | Companion to ViaVersion — lets *older* Java clients connect the same way. |
 | [ViaVersion](https://modrinth.com/plugin/viaversion) | 5.12.3 (pinned) | Lets newer Java clients connect to the server's pinned Paper protocol version. |
