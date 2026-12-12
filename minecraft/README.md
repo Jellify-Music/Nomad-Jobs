@@ -47,7 +47,7 @@ discovery ... maps this host to <public ip>:19132` in the log).
 |---|---|---|
 | [Geyser](https://geysermc.org/) | 2.12.2 build 1329 (pinned) | Lets Bedrock clients connect to this Java server. |
 | [Floodgate](https://geysermc.org/) | 2.2.5 build 141 (pinned) | Companion to Geyser — lets Bedrock players join as virtual accounts, no Java (Mojang) account required. |
-| [ViaBackwards](https://modrinth.com/plugin/viabackwards) | 5.12.3 (pinned) | Companion to ViaVersion — lets *older* Java clients connect the same way. |
+| [ViaBackwards](https://modrinth.com/plugin/viabackwards) | 5.13.0 (pinned) | Companion to ViaVersion — lets *older* Java clients connect the same way. |
 | [ViaVersion](https://modrinth.com/plugin/viaversion) | 5.12.3 (pinned) | Lets newer Java clients connect to the server's pinned Paper protocol version. |
 | [Chunky](https://modrinth.com/plugin/chunky) | 1.5.66 | World pre-generation, so terrain doesn't generate live under players walking near the edge of explored land. |
 | [AuraSkills](https://modrinth.com/plugin/auraskills) | 2.4.0 | RPG skills/leveling. |
