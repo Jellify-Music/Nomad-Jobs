@@ -25,8 +25,8 @@ locals {
       checksum = "sha1:952dcb4e3742918df8c0e1a179182cf959364b19"
     }
     "plugins/ViaBackwards.jar" = {
-      url      = "https://cdn.modrinth.com/data/NpvuJQoq/versions/Z5xofDU6/ViaBackwards-5.12.3.jar"
-      checksum = "sha1:a02dbfa2abc32a3f66ac10f2b56be8a3c2e73d2e"
+      url      = "https://cdn.modrinth.com/data/NpvuJQoq/versions/LXAcsvtV/ViaBackwards-5.13.0.jar"
+      checksum = "sha1:8ab1578945fa6497ca589c8b156bd96ace8cf290"
     }
     "plugins/Chunky.jar" = {
       url      = "https://cdn.modrinth.com/data/fALzjamp/versions/selGpja4/Chunky-Bukkit-1.5.66.jar"
