@@ -21,8 +21,8 @@ locals {
       checksum = "sha256:21570aff9ce17d6983928e8552777760e1ede5050026b04c686b0ae112e6fd7e"
     }
     "plugins/ViaVersion.jar" = {
-      url      = "https://cdn.modrinth.com/data/P1OZGk5p/versions/MBRBVfoZ/ViaVersion-5.12.3.jar"
-      checksum = "sha1:952dcb4e3742918df8c0e1a179182cf959364b19"
+      url      = "https://cdn.modrinth.com/data/P1OZGk5p/versions/pUWEudRB/ViaVersion-5.13.0.jar"
+      checksum = "sha1:4c26fee68c7372aaa266da16bb887f58b2b03f70"
     }
     "plugins/ViaBackwards.jar" = {
       url      = "https://cdn.modrinth.com/data/NpvuJQoq/versions/Z5xofDU6/ViaBackwards-5.12.3.jar"
