@@ -50,7 +50,7 @@ discovery ... maps this host to <public ip>:19132` in the log).
 | [ViaBackwards](https://modrinth.com/plugin/viabackwards) | 5.12.3 (pinned) | Companion to ViaVersion — lets *older* Java clients connect the same way. |
 | [ViaVersion](https://modrinth.com/plugin/viaversion) | 5.12.3 (pinned) | Lets newer Java clients connect to the server's pinned Paper protocol version. |
 | [Chunky](https://modrinth.com/plugin/chunky) | 1.5.66 | World pre-generation, so terrain doesn't generate live under players walking near the edge of explored land. |
-| [AuraSkills](https://modrinth.com/plugin/auraskills) | 2.4.0 | RPG skills/leveling. |
+| [AuraSkills](https://modrinth.com/plugin/auraskills) | 2.4.1 | RPG skills/leveling. |
 | [BlueMap](https://modrinth.com/plugin/bluemap) | 5.31 (Paper build) | Live web map of the world, served at `minecraft.jellify.app`. |
 | [AutoTreeChop](https://modrinth.com/plugin/autotreechop) | 1.8.0 | Fells an entire tree from one log break and auto-replants the correct sapling, so chopped forest actually grows back instead of leaving permanent stumps/clear-cuts. |
 | [DirectionHUD](https://modrinth.com/plugin/directionhud) | 1.8.4.0 | On-screen HUD with coordinates, facing direction and time of day, plus saved destinations, death locations and player tracking. Each player toggles it with `/hud`. It's server-side and draws in the action bar, so Bedrock players should see it through Geyser too. |
