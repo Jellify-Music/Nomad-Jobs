@@ -17,8 +17,8 @@ locals {
       checksum = "sha256:90f8bf8d7960e733d57bcba8ce0588f30880ca931bca1c3324b519d3d9f4deef"
     }
     "plugins/floodgate-spigot.jar" = {
-      url      = "https://download.geysermc.org/v2/projects/floodgate/versions/2.2.5/builds/141/downloads/spigot"
-      checksum = "sha256:21570aff9ce17d6983928e8552777760e1ede5050026b04c686b0ae112e6fd7e"
+      url      = "https://download.geysermc.org/v2/projects/floodgate/versions/2.2.5/builds/143/downloads/spigot"
+      checksum = "sha256:139e2cf7fbe5cc58f2533c1fc560395cbf1b7cd304667c6b19537e1486c628f1"
     }
     "plugins/ViaVersion.jar" = {
       url      = "https://cdn.modrinth.com/data/P1OZGk5p/versions/MBRBVfoZ/ViaVersion-5.12.3.jar"
