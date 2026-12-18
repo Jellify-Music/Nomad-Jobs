@@ -13,8 +13,8 @@ locals {
       checksum = "sha256:ef3dbc68b013deafdbbee3bebf1ba351671ebcda94a8f136809b7532d5ba2fe1"
     }
     "plugins/Geyser-Spigot.jar" = {
-      url      = "https://download.geysermc.org/v2/projects/geyser/versions/2.12.2/builds/1329/downloads/spigot"
-      checksum = "sha256:90f8bf8d7960e733d57bcba8ce0588f30880ca931bca1c3324b519d3d9f4deef"
+      url      = "https://download.geysermc.org/v2/projects/geyser/versions/2.12.2/builds/1344/downloads/spigot"
+      checksum = "sha256:9c795161ce48179b15a46190ea3d68b0ab4e3b08ca1afe3b11d43c180889f112"
     }
     "plugins/floodgate-spigot.jar" = {
       url      = "https://download.geysermc.org/v2/projects/floodgate/versions/2.2.5/builds/141/downloads/spigot"
