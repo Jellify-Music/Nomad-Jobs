@@ -29,8 +29,8 @@ locals {
       checksum = "sha1:a02dbfa2abc32a3f66ac10f2b56be8a3c2e73d2e"
     }
     "plugins/Chunky.jar" = {
-      url      = "https://cdn.modrinth.com/data/fALzjamp/versions/selGpja4/Chunky-Bukkit-1.5.66.jar"
-      checksum = "sha1:175b6b19a508437ea6f5c84594f7652300d1298e"
+      url      = "https://cdn.modrinth.com/data/fALzjamp/versions/5DNJikGG/Chunky-Bukkit-1.5.123.jar"
+      checksum = "sha1:5614e6c50b33c6adce43f019228c82c634413afc"
     }
     "plugins/AuraSkills.jar" = {
       url      = "https://cdn.modrinth.com/data/uDdZAVls/versions/9rSJ3THD/AuraSkills-2.4.0.jar"
