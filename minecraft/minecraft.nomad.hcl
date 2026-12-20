@@ -33,8 +33,8 @@ locals {
       checksum = "sha1:175b6b19a508437ea6f5c84594f7652300d1298e"
     }
     "plugins/AuraSkills.jar" = {
-      url      = "https://cdn.modrinth.com/data/uDdZAVls/versions/9rSJ3THD/AuraSkills-2.4.0.jar"
-      checksum = "sha1:f8c6c4a73bf853755108578625cf5ca212957b53"
+      url      = "https://cdn.modrinth.com/data/uDdZAVls/versions/SBBKhB53/AuraSkills-2.4.2.jar"
+      checksum = "sha1:9ab3d730627cc87e10fb6762b6ea6c18c2589ed1"
     }
     "plugins/BlueMap.jar" = {
       url      = "https://cdn.modrinth.com/data/swbUV1cr/versions/wTJt3v7t/bluemap-5.31-paper.jar"
